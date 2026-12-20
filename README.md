@@ -13,6 +13,7 @@ A privacy-first planner for couples. AI-built date plans, a private "find the ye
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis_7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <br/>
 
@@ -242,6 +243,12 @@ Contributions are welcome:
 2. Make your change, with tests
 3. Run the lint and test commands above
 4. Open a pull request describing what changed and why
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). You're free to use, modify and distribute this code, including commercially, as long as the copyright notice is kept.
 
 ---
 
