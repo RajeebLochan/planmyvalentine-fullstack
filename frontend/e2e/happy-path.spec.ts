@@ -3,7 +3,10 @@ import { expect, test } from "@playwright/test";
 test("register → plan → invite → RSVP → memory", async ({ page }) => {
   await page.goto("/app");
   await page.getByRole("button", { name: /Aarav/i }).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  // Logout is async; wait for its redirect before visiting /register,
+  // otherwise the still-signed-in session bounces back to /app.
+  await expect(page).not.toHaveURL(/\/app/);
   await page.goto("/register");
   await page.getByLabel("What should we call you?").fill("Riya");
   await page.getByLabel("Email").fill("riya@example.com");

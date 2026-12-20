@@ -973,7 +973,14 @@ export function AppShell() {
             </button>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <button className="flex min-h-11 items-center gap-2 rounded-full border border-plum/10 bg-white py-1.5 pl-1.5 pr-3 text-sm font-semibold">
+                <button
+                  aria-label={
+                    user?.displayName
+                      ? `${user.displayName} – account menu`
+                      : "Account menu"
+                  }
+                  className="flex min-h-11 items-center gap-2 rounded-full border border-plum/10 bg-white py-1.5 pl-1.5 pr-3 text-sm font-semibold"
+                >
                   <span className="grid size-8 place-items-center rounded-full bg-blush">
                     <CircleUserRound className="size-5" />
                   </span>
