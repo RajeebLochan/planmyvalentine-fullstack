@@ -1,0 +1,148 @@
+name: ${COMPOSE_PROJECT_NAME:-planmyvalentine}
+
+x-backend-service: &backend-service
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  env_file:
+    - .env
+  environment: &backend-environment
+    DATABASE_URL: postgresql://${POSTGRES_USER:-planmyvalentine}:${POSTGRES_PASSWORD:-development-only-password}@db:5432/${POSTGRES_DB:-planmyvalentine}
+    REDIS_URL: redis://:${REDIS_PASSWORD:-development-only-password}@redis:6379/0
+    CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:-development-only-password}@redis:6379/0
+    CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-development-only-password}@redis:6379/1
+  init: true
+  networks:
+    - app
+  volumes:
+    - ./backend:/app
+    - backend_media:/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-planmyvalentine}
+      POSTGRES_USER: ${POSTGRES_USER:-planmyvalentine}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development-only-password}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - app
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-development-only-password}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-development-only-password}
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a $$REDIS_PASSWORD ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - app
+
+  backend:
+    <<: *backend-service
+    restart: unless-stopped
+    command: >-
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; s=socket.create_connection(('127.0.0.1', 8000), 2); s.close()\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  worker:
+    <<: *backend-service
+    restart: unless-stopped
+    command: celery -A config worker --loglevel=INFO --concurrency=${CELERY_WORKER_CONCURRENCY:-2}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping --destination celery@$$HOSTNAME --timeout 5 | grep pong"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  beat:
+    <<: *backend-service
+    restart: unless-stopped
+    command: celery -A config beat --loglevel=INFO --schedule=/var/run/celery/celerybeat-schedule
+    volumes:
+      - ./backend:/app
+      - celerybeat_data:/var/run/celery
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/run/celery/celerybeat-schedule || test -f /var/run/celery/celerybeat-schedule.db"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    restart: unless-stopped
+    init: true
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api/v1}
+      VITE_PROXY_TARGET: http://backend:8000
+      VITE_DEMO_MODE: ${VITE_DEMO_MODE:-false}
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - app
+
+volumes:
+  postgres_data:
+  redis_data:
+  backend_media:
+  celerybeat_data:
+  frontend_node_modules:
+
+networks:
+  app:
+    driver: bridge

@@ -1,0 +1,5097 @@
+openapi: 3.0.3
+info:
+  title: PlanMyValentine API
+  version: 1.0.0
+  description: Private couple date planning, matching, invitations and memories API.
+paths:
+  /api/v1/ai/usage/:
+    get:
+      operationId: v1_ai_usage_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIUsageLog'
+          description: ''
+  /api/v1/auth/csrf/:
+    get:
+      operationId: v1_auth_csrf_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfToken'
+          description: ''
+  /api/v1/auth/forgot-password/:
+    post:
+      operationId: v1_auth_forgot_password_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Email'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Login'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/refresh/:
+    post:
+      operationId: v1_auth_refresh_create
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/resend-verification/:
+    post:
+      operationId: v1_auth_resend_verification_create
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/reset-password/:
+    post:
+      operationId: v1_auth_reset_password_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordReset'
+          description: ''
+  /api/v1/auth/verify-email/:
+    post:
+      operationId: v1_auth_verify_email_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+          description: ''
+  /api/v1/couples/:
+    get:
+      operationId: v1_couples_list
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - archived
+        description: |-
+          * `active` - Active
+          * `archived` - Archived
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCoupleList'
+          description: ''
+    post:
+      operationId: v1_couples_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+  /api/v1/couples/{id}/:
+    get:
+      operationId: v1_couples_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+    put:
+      operationId: v1_couples_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+    patch:
+      operationId: v1_couples_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCoupleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCoupleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCoupleRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+    delete:
+      operationId: v1_couples_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/couples/{id}/invitations/:
+    get:
+      operationId: v1_couples_invitations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+  /api/v1/couples/{id}/invitations/{invitation_id}/revoke/:
+    post:
+      operationId: v1_couples_invitations_revoke_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        description: Partner invitation identifier.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+  /api/v1/couples/{id}/invite/:
+    post:
+      operationId: v1_couples_invite_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+  /api/v1/couples/{id}/leave/:
+    post:
+      operationId: v1_couples_leave_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+  /api/v1/couples/{id}/members/:
+    get:
+      operationId: v1_couples_members_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this couple.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+  /api/v1/couples/invitations/accept/:
+    post:
+      operationId: v1_couples_invitations_accept_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoupleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Couple'
+          description: ''
+  /api/v1/dashboard/:
+    get:
+      operationId: v1_dashboard_list
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/date-plans/:
+    get:
+      operationId: v1_date_plans_list
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: couple
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: occasion
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: plan_date
+        schema:
+          type: string
+          format: date
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - completed
+          - draft
+          - planned
+        description: |-
+          * `draft` - Draft
+          * `planned` - Planned
+          * `completed` - Completed
+          * `cancelled` - Cancelled
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDatePlanList'
+          description: ''
+    post:
+      operationId: v1_date_plans_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+  /api/v1/date-plans/{id}/:
+    get:
+      operationId: v1_date_plans_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+    put:
+      operationId: v1_date_plans_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+    patch:
+      operationId: v1_date_plans_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDatePlanRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+    delete:
+      operationId: v1_date_plans_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/date-plans/{id}/calendar/:
+    get:
+      operationId: v1_date_plans_calendar_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+  /api/v1/date-plans/{id}/complete/:
+    post:
+      operationId: v1_date_plans_complete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+  /api/v1/date-plans/{id}/duplicate/:
+    post:
+      operationId: v1_date_plans_duplicate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+  /api/v1/date-plans/{id}/generate/:
+    post:
+      operationId: v1_date_plans_generate_existing
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+  /api/v1/date-plans/{id}/regenerate/:
+    post:
+      operationId: v1_date_plans_regenerate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this date plan.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+  /api/v1/date-plans/generate/:
+    post:
+      operationId: v1_date_plans_generate_new
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatePlanRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatePlan'
+          description: ''
+  /api/v1/match-sessions/:
+    get:
+      operationId: v1_match_sessions_list
+      parameters:
+      - in: query
+        name: couple
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: is_demo
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - expired
+          - open
+          - revealed
+        description: |-
+          * `open` - Open
+          * `revealed` - Revealed
+          * `expired` - Expired
+          * `closed` - Closed
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMatchSessionList'
+          description: ''
+    post:
+      operationId: v1_match_sessions_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+  /api/v1/match-sessions/{id}/:
+    get:
+      operationId: v1_match_sessions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+    put:
+      operationId: v1_match_sessions_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+    patch:
+      operationId: v1_match_sessions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchSessionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchSessionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchSessionRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+    delete:
+      operationId: v1_match_sessions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/match-sessions/{id}/generate-plan/:
+    post:
+      operationId: v1_match_sessions_generate_plan_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+  /api/v1/match-sessions/{id}/options/:
+    get:
+      operationId: v1_match_sessions_options_retrieve
+      description: Handler method for HTTP 'OPTIONS' request.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+  /api/v1/match-sessions/{id}/respond/:
+    post:
+      operationId: v1_match_sessions_respond_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+  /api/v1/match-sessions/{id}/results/:
+    get:
+      operationId: v1_match_sessions_results_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+  /api/v1/match-sessions/{id}/submit/:
+    post:
+      operationId: v1_match_sessions_submit_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this match session.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchSessionRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSession'
+          description: ''
+  /api/v1/memories/:
+    get:
+      operationId: v1_memories_list
+      parameters:
+      - in: query
+        name: couple
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: memory_date
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: would_do_again
+        schema:
+          type: boolean
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMemoryList'
+          description: ''
+    post:
+      operationId: v1_memories_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MemoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Memory'
+          description: ''
+  /api/v1/memories/{id}/:
+    get:
+      operationId: v1_memories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this memory.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Memory'
+          description: ''
+    put:
+      operationId: v1_memories_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this memory.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MemoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Memory'
+          description: ''
+    patch:
+      operationId: v1_memories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this memory.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoryRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Memory'
+          description: ''
+    delete:
+      operationId: v1_memories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this memory.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/memory-images/:
+    get:
+      operationId: v1_memory_images_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMemoryImageList'
+          description: ''
+    post:
+      operationId: v1_memory_images_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemoryImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MemoryImageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemoryImageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryImage'
+          description: ''
+  /api/v1/memory-images/{id}/:
+    get:
+      operationId: v1_memory_images_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this memory image.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryImage'
+          description: ''
+    delete:
+      operationId: v1_memory_images_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this memory image.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/memory-images/{id}/download/:
+    get:
+      operationId: v1_memory_images_download_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this memory image.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryImage'
+          description: ''
+  /api/v1/milestones/:
+    get:
+      operationId: v1_milestones_list
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - in: query
+        name: couple
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: occasion
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: recurrence
+        schema:
+          type: string
+          enum:
+          - none
+          - yearly
+        description: |-
+          * `none` - Does not repeat
+          * `yearly` - Yearly
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMilestoneList'
+          description: ''
+    post:
+      operationId: v1_milestones_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MilestoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MilestoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MilestoneRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milestone'
+          description: ''
+  /api/v1/milestones/{id}/:
+    get:
+      operationId: v1_milestones_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this milestone.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milestone'
+          description: ''
+    put:
+      operationId: v1_milestones_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this milestone.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MilestoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MilestoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MilestoneRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milestone'
+          description: ''
+    patch:
+      operationId: v1_milestones_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this milestone.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMilestoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMilestoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMilestoneRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milestone'
+          description: ''
+    delete:
+      operationId: v1_milestones_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this milestone.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/:
+    get:
+      operationId: v1_notifications_list
+      parameters:
+      - in: query
+        name: channel
+        schema:
+          type: string
+          enum:
+          - email
+          - in_app
+        description: |-
+          * `in_app` - In app
+          * `email` - Email
+      - in: query
+        name: kind
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/{id}/:
+    get:
+      operationId: v1_notifications_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this notification.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/{id}/mark-read/:
+    post:
+      operationId: v1_notifications_mark_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this notification.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/mark-all-read/:
+    post:
+      operationId: v1_notifications_mark_all_read_create
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/public/contact/:
+    post:
+      operationId: v1_public_contact_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+          description: ''
+  /api/v1/public/invitations/{token}/:
+    get:
+      operationId: v1_public_invitations_retrieve
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurpriseInvitation'
+          description: ''
+  /api/v1/public/invitations/{token}/calendar/:
+    get:
+      operationId: v1_public_invitations_calendar_retrieve
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurpriseInvitation'
+          description: ''
+  /api/v1/public/invitations/{token}/rsvp/:
+    post:
+      operationId: v1_public_invitations_rsvp_create
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicRSVPRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PublicRSVPRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PublicRSVPRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicRSVP'
+          description: ''
+  /api/v1/public/payments/razorpay/webhook/:
+    post:
+      operationId: v1_public_payments_razorpay_webhook_create
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+  /api/v1/subscriptions/:
+    get:
+      operationId: v1_subscriptions_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubscriptionList'
+          description: ''
+  /api/v1/subscriptions/{id}/:
+    get:
+      operationId: v1_subscriptions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this subscription.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/subscriptions/checkout/:
+    post:
+      operationId: v1_subscriptions_checkout_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCheckoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCheckoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCheckoutRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionCheckout'
+          description: ''
+  /api/v1/subscriptions/current/:
+    get:
+      operationId: v1_subscriptions_current_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/subscriptions/plans/:
+    get:
+      operationId: v1_subscriptions_plans_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/subscriptions/verify/:
+    post:
+      operationId: v1_subscriptions_verify_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RazorpayVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RazorpayVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RazorpayVerifyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RazorpayVerify'
+          description: ''
+  /api/v1/surprise-invitations/:
+    get:
+      operationId: v1_surprise_invitations_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: rsvp_status
+        schema:
+          type: string
+          enum:
+          - maybe
+          - 'no'
+          - pending
+          - 'yes'
+        description: |-
+          * `pending` - Pending
+          * `yes` - Yes
+          * `maybe` - Maybe
+          * `no` - No
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: theme
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSurpriseInvitationList'
+          description: ''
+    post:
+      operationId: v1_surprise_invitations_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurpriseInvitation'
+          description: ''
+  /api/v1/surprise-invitations/{id}/:
+    get:
+      operationId: v1_surprise_invitations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this surprise invitation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurpriseInvitation'
+          description: ''
+    put:
+      operationId: v1_surprise_invitations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this surprise invitation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurpriseInvitation'
+          description: ''
+    patch:
+      operationId: v1_surprise_invitations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this surprise invitation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSurpriseInvitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSurpriseInvitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSurpriseInvitationRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurpriseInvitation'
+          description: ''
+    delete:
+      operationId: v1_surprise_invitations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this surprise invitation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/surprise-invitations/{id}/revoke/:
+    post:
+      operationId: v1_surprise_invitations_revoke_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this surprise invitation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SurpriseInvitationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurpriseInvitation'
+          description: ''
+  /api/v1/users/me/:
+    get:
+      operationId: v1_users_me_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: v1_users_me_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    delete:
+      operationId: v1_users_me_destroy
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/users/me/consents/:
+    get:
+      operationId: v1_users_me_consents_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentUpdate'
+          description: ''
+    post:
+      operationId: v1_users_me_consents_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentUpdateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentUpdate'
+          description: ''
+  /api/v1/users/me/export/:
+    get:
+      operationId: v1_users_me_export_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/users/preferences/:
+    get:
+      operationId: v1_users_preferences_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserPreferenceList'
+          description: ''
+    post:
+      operationId: v1_users_preferences_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreference'
+          description: ''
+    put:
+      operationId: v1_users_preferences_upsert
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreference'
+          description: ''
+  /api/v1/users/preferences/{id}/:
+    get:
+      operationId: v1_users_preferences_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user preference.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreference'
+          description: ''
+    put:
+      operationId: v1_users_preferences_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user preference.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserPreferenceRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreference'
+          description: ''
+    patch:
+      operationId: v1_users_preferences_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user preference.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserPreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserPreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserPreferenceRequest'
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreference'
+          description: ''
+    delete:
+      operationId: v1_users_preferences_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user preference.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/venues/:
+    get:
+      operationId: v1_venues_list
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: string
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: is_demo
+        schema:
+          type: boolean
+      - in: query
+        name: is_verified
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: price_level
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: setting
+        schema:
+          type: string
+          enum:
+          - both
+          - indoor
+          - outdoor
+        description: |-
+          * `indoor` - Indoor
+          * `outdoor` - Outdoor
+          * `both` - Both
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVenueList'
+          description: ''
+  /api/v1/venues/{id}/:
+    get:
+      operationId: v1_venues_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this venue.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+components:
+  schemas:
+    AIUsageLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        feature:
+          type: string
+          readOnly: true
+        model:
+          type: string
+          readOnly: true
+        request_id:
+          type: string
+          readOnly: true
+        input_token_count:
+          type: integer
+          readOnly: true
+        output_token_count:
+          type: integer
+          readOnly: true
+        success:
+          type: boolean
+          readOnly: true
+        latency_ms:
+          type: integer
+          readOnly: true
+        error_code:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - error_code
+      - feature
+      - id
+      - input_token_count
+      - latency_ms
+      - model
+      - output_token_count
+      - request_id
+      - success
+    ChannelEnum:
+      enum:
+      - in_app
+      - email
+      type: string
+      description: |-
+        * `in_app` - In app
+        * `email` - Email
+    ConsentUpdate:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        granted:
+          type: boolean
+      required:
+      - granted
+      - kind
+    ConsentUpdateRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        granted:
+          type: boolean
+      required:
+      - granted
+      - kind
+    Contact:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        subject:
+          type: string
+          maxLength: 160
+        message:
+          type: string
+          maxLength: 5000
+          minLength: 10
+      required:
+      - email
+      - message
+      - name
+    ContactRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        subject:
+          type: string
+          maxLength: 160
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+        website:
+          type: string
+          writeOnly: true
+          maxLength: 300
+      required:
+      - email
+      - message
+      - name
+    Couple:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        relationship_start_date:
+          type: string
+          format: date
+          nullable: true
+        city:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/CoupleStatusEnum'
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        memberships:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - id
+      - memberships
+      - name
+      - updated_at
+    CoupleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        relationship_start_date:
+          type: string
+          format: date
+          nullable: true
+        city:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/CoupleStatusEnum'
+      required:
+      - name
+    CoupleStatusEnum:
+      enum:
+      - active
+      - archived
+      type: string
+      description: |-
+        * `active` - Active
+        * `archived` - Archived
+    CsrfToken:
+      type: object
+      properties:
+        csrf_token:
+          type: string
+          readOnly: true
+      required:
+      - csrf_token
+    DatePlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          maxLength: 180
+        summary:
+          type: string
+        occasion:
+          type: string
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/DatePlanStatusEnum'
+        country:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 120
+        area:
+          type: string
+          maxLength: 120
+        date:
+          type: string
+          format: date
+          nullable: true
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+        budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        mood:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+        preferences_snapshot:
+          readOnly: true
+        is_ai_generated:
+          type: boolean
+          readOnly: true
+        ai_model:
+          type: string
+          readOnly: true
+        estimated_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        actual_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        budget_status:
+          type: string
+          readOnly: true
+        assumptions: {}
+        checklist: {}
+        dress_suggestion:
+          type: string
+        gift_suggestion:
+          type: string
+        romantic_message:
+          type: string
+        conversation_prompt:
+          type: string
+        surprise_clue:
+          type: string
+        backup_plan:
+          type: string
+        weather_independent_alternative:
+          type: string
+        safety_notes: {}
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        itinerary:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatePlanItem'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - ai_model
+      - budget_status
+      - completed_at
+      - created_at
+      - estimated_total
+      - id
+      - is_ai_generated
+      - occasion
+      - owner
+      - preferences_snapshot
+      - title
+      - updated_at
+    DatePlanItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        venue:
+          type: integer
+          nullable: true
+        title:
+          type: string
+          maxLength: 160
+        category:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+        estimated_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        actual_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        travel_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        booking_required:
+          type: boolean
+        map_query:
+          type: string
+          maxLength: 300
+        what_to_carry: {}
+        backup_option:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - created_at
+      - id
+      - order
+      - title
+      - updated_at
+    DatePlanItemRequest:
+      type: object
+      properties:
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        venue:
+          type: integer
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        category:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+        estimated_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        actual_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        travel_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        booking_required:
+          type: boolean
+        map_query:
+          type: string
+          maxLength: 300
+        what_to_carry: {}
+        backup_option:
+          type: string
+      required:
+      - category
+      - order
+      - title
+    DatePlanRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        summary:
+          type: string
+        occasion:
+          type: string
+          minLength: 1
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/DatePlanStatusEnum'
+        country:
+          type: string
+          minLength: 1
+          maxLength: 80
+        city:
+          type: string
+          minLength: 1
+          maxLength: 120
+        area:
+          type: string
+          maxLength: 120
+        date:
+          type: string
+          format: date
+          nullable: true
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+        budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 3
+        mood:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        actual_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        assumptions: {}
+        checklist: {}
+        dress_suggestion:
+          type: string
+        gift_suggestion:
+          type: string
+        romantic_message:
+          type: string
+        conversation_prompt:
+          type: string
+        surprise_clue:
+          type: string
+        backup_plan:
+          type: string
+        weather_independent_alternative:
+          type: string
+        safety_notes: {}
+        itinerary:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatePlanItemRequest'
+      required:
+      - occasion
+      - title
+    DatePlanStatusEnum:
+      enum:
+      - draft
+      - planned
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `planned` - Planned
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+    Email:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    KindEnum:
+      enum:
+      - ai_processing
+      type: string
+      description: '* `ai_processing` - ai_processing'
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    MatchSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MatchSessionStatusEnum'
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+        demo:
+          type: boolean
+        my_response_count:
+          type: integer
+          readOnly: true
+        my_submitted:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - id
+      - my_response_count
+      - my_submitted
+      - status
+      - updated_at
+    MatchSessionRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+        demo:
+          type: boolean
+    MatchSessionStatusEnum:
+      enum:
+      - open
+      - revealed
+      - expired
+      - closed
+      type: string
+      description: |-
+        * `open` - Open
+        * `revealed` - Revealed
+        * `expired` - Expired
+        * `closed` - Closed
+    Memory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        date_plan:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          maxLength: 180
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+          maxLength: 240
+        story:
+          type: string
+        my_private_note:
+          type: string
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        favourite_moment:
+          type: string
+        total_amount_spent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          type: string
+          maxLength: 3
+        tags: {}
+        mood: {}
+        would_do_again:
+          type: boolean
+          nullable: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemoryImage'
+          readOnly: true
+        photo_urls:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cover_url
+      - created_at
+      - date
+      - id
+      - images
+      - my_private_note
+      - photo_urls
+      - title
+      - updated_at
+    MemoryImage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        memory:
+          type: string
+          format: uuid
+        download_url:
+          type: string
+          readOnly: true
+        original_name:
+          type: string
+          readOnly: true
+        alt_text:
+          type: string
+          maxLength: 300
+        content_type:
+          type: string
+          readOnly: true
+        byte_size:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - byte_size
+      - content_type
+      - created_at
+      - download_url
+      - id
+      - memory
+      - original_name
+    MemoryImageRequest:
+      type: object
+      properties:
+        memory:
+          type: string
+          format: uuid
+        image:
+          type: string
+          format: binary
+          writeOnly: true
+          pattern: (?:jpg|jpeg|png|webp)$
+        alt_text:
+          type: string
+          maxLength: 300
+      required:
+      - image
+      - memory
+    MemoryRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        date_plan:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+          maxLength: 240
+        story:
+          type: string
+        private_note:
+          type: string
+          writeOnly: true
+          maxLength: 10000
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        favourite_moment:
+          type: string
+        total_amount_spent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 3
+        tags: {}
+        mood: {}
+        would_do_again:
+          type: boolean
+          nullable: true
+      required:
+      - date
+      - title
+    Milestone:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          maxLength: 160
+        occasion:
+          type: string
+          maxLength: 80
+        date:
+          type: string
+          format: date
+        recurrence:
+          $ref: '#/components/schemas/RecurrenceEnum'
+        reminder_days: {}
+        note:
+          type: string
+        custom_reminder_at:
+          type: string
+          format: date-time
+          nullable: true
+        email_enabled:
+          type: boolean
+        in_app_enabled:
+          type: boolean
+        active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date
+      - id
+      - occasion
+      - title
+      - updated_at
+    MilestoneRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        occasion:
+          type: string
+          minLength: 1
+          maxLength: 80
+        date:
+          type: string
+          format: date
+        recurrence:
+          $ref: '#/components/schemas/RecurrenceEnum'
+        reminder_days: {}
+        note:
+          type: string
+        custom_reminder_at:
+          type: string
+          format: date-time
+          nullable: true
+        email_enabled:
+          type: boolean
+        in_app_enabled:
+          type: boolean
+        active:
+          type: boolean
+      required:
+      - date
+      - occasion
+      - title
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          readOnly: true
+        channel:
+          allOf:
+          - $ref: '#/components/schemas/ChannelEnum'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        data:
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - channel
+      - created_at
+      - data
+      - id
+      - kind
+      - read_at
+      - sent_at
+      - title
+    PaginatedCoupleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Couple'
+    PaginatedDatePlanList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatePlan'
+    PaginatedMatchSessionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchSession'
+    PaginatedMemoryImageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemoryImage'
+    PaginatedMemoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Memory'
+    PaginatedMilestoneList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Milestone'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedSubscriptionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+    PaginatedSurpriseInvitationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SurpriseInvitation'
+    PaginatedUserPreferenceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserPreference'
+    PaginatedVenueList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Venue'
+    PasswordReset:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          minLength: 32
+      required:
+      - token
+    PasswordResetRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 256
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - new_password
+      - token
+    PatchedCoupleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        relationship_start_date:
+          type: string
+          format: date
+          nullable: true
+        city:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/CoupleStatusEnum'
+    PatchedDatePlanRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        summary:
+          type: string
+        occasion:
+          type: string
+          minLength: 1
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/DatePlanStatusEnum'
+        country:
+          type: string
+          minLength: 1
+          maxLength: 80
+        city:
+          type: string
+          minLength: 1
+          maxLength: 120
+        area:
+          type: string
+          maxLength: 120
+        date:
+          type: string
+          format: date
+          nullable: true
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+        budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 3
+        mood:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        actual_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        assumptions: {}
+        checklist: {}
+        dress_suggestion:
+          type: string
+        gift_suggestion:
+          type: string
+        romantic_message:
+          type: string
+        conversation_prompt:
+          type: string
+        surprise_clue:
+          type: string
+        backup_plan:
+          type: string
+        weather_independent_alternative:
+          type: string
+        safety_notes: {}
+        itinerary:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatePlanItemRequest'
+    PatchedMatchSessionRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+        demo:
+          type: boolean
+    PatchedMemoryRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        date_plan:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+          maxLength: 240
+        story:
+          type: string
+        private_note:
+          type: string
+          writeOnly: true
+          maxLength: 10000
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        favourite_moment:
+          type: string
+        total_amount_spent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 3
+        tags: {}
+        mood: {}
+        would_do_again:
+          type: boolean
+          nullable: true
+    PatchedMilestoneRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        occasion:
+          type: string
+          minLength: 1
+          maxLength: 80
+        date:
+          type: string
+          format: date
+        recurrence:
+          $ref: '#/components/schemas/RecurrenceEnum'
+        reminder_days: {}
+        note:
+          type: string
+        custom_reminder_at:
+          type: string
+          format: date-time
+          nullable: true
+        email_enabled:
+          type: boolean
+        in_app_enabled:
+          type: boolean
+        active:
+          type: boolean
+    PatchedSurpriseInvitationRequest:
+      type: object
+      properties:
+        date_plan:
+          type: string
+          format: uuid
+        theme:
+          type: string
+          minLength: 1
+          maxLength: 32
+        visible_fields: {}
+        pin:
+          writeOnly: true
+          oneOf:
+          - type: string
+            maxLength: 12
+            minLength: 4
+          - type: string
+            maxLength: 0
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sender_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        occasion:
+          type: string
+          maxLength: 80
+        dress_code:
+          type: string
+          maxLength: 200
+        what_to_bring:
+          type: string
+          maxLength: 300
+        meeting_location:
+          type: string
+          maxLength: 300
+        romantic_message:
+          type: string
+        clues:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 240
+          maxItems: 12
+        reveal_at:
+          type: string
+          format: date-time
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+    PatchedUserPreferenceRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        food_preferences: {}
+        interests: {}
+        avoided_activities: {}
+        dietary_restrictions: {}
+        accessibility_requirements: {}
+        typical_budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        preferred_date_moods: {}
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+    PatchedUserRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 120
+        city:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          maxLength: 80
+        timezone:
+          type: string
+          minLength: 1
+        relationship_status:
+          type: string
+          maxLength: 40
+        relationship_start_date:
+          type: string
+          format: date
+          nullable: true
+        has_completed_onboarding:
+          type: boolean
+        notification_preferences: {}
+    PaymentOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/SubscriptionPlanEnum'
+          readOnly: true
+        amount_subunits:
+          type: integer
+          readOnly: true
+        currency:
+          type: string
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentOrderStatusEnum'
+          readOnly: true
+        reversal_kind:
+          allOf:
+          - $ref: '#/components/schemas/ReversalKindEnum'
+          readOnly: true
+        reversal_amount_subunits:
+          type: integer
+          readOnly: true
+          nullable: true
+        reversed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        paid_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_subunits
+      - created_at
+      - currency
+      - id
+      - paid_at
+      - plan
+      - provider
+      - reversal_amount_subunits
+      - reversal_kind
+      - reversed_at
+      - status
+      - updated_at
+    PaymentOrderStatusEnum:
+      enum:
+      - initialized
+      - created
+      - paid
+      - refund_pending
+      - disputed
+      - refunded
+      - chargeback
+      - failed
+      - cancelled
+      type: string
+      description: |-
+        * `initialized` - Initialized
+        * `created` - Created
+        * `paid` - Paid
+        * `refund_pending` - Refund pending
+        * `disputed` - Disputed
+        * `refunded` - Refunded
+        * `chargeback` - Chargeback
+        * `failed` - Failed
+        * `cancelled` - Cancelled
+    PublicRSVP:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/PublicRSVPStatusEnum'
+        name:
+          type: string
+          maxLength: 120
+        message:
+          type: string
+          maxLength: 1000
+      required:
+      - status
+    PublicRSVPRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/PublicRSVPStatusEnum'
+        name:
+          type: string
+          maxLength: 120
+        message:
+          type: string
+          maxLength: 1000
+        pin:
+          type: string
+          writeOnly: true
+          maxLength: 12
+      required:
+      - status
+    PublicRSVPStatusEnum:
+      enum:
+      - 'yes'
+      - maybe
+      - 'no'
+      type: string
+      description: |-
+        * `yes` - yes
+        * `maybe` - maybe
+        * `no` - no
+    RazorpayVerify:
+      type: object
+      properties:
+        razorpay_order_id:
+          type: string
+          maxLength: 180
+        razorpay_payment_id:
+          type: string
+          maxLength: 180
+        razorpay_signature:
+          type: string
+          maxLength: 256
+      required:
+      - razorpay_order_id
+      - razorpay_payment_id
+      - razorpay_signature
+    RazorpayVerifyRequest:
+      type: object
+      properties:
+        razorpay_order_id:
+          type: string
+          minLength: 1
+          maxLength: 180
+        razorpay_payment_id:
+          type: string
+          minLength: 1
+          maxLength: 180
+        razorpay_signature:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - razorpay_order_id
+      - razorpay_payment_id
+      - razorpay_signature
+    RecurrenceEnum:
+      enum:
+      - none
+      - yearly
+      type: string
+      description: |-
+        * `none` - Does not repeat
+        * `yearly` - Yearly
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        display_name:
+          type: string
+          maxLength: 120
+        terms_privacy_consent:
+          type: boolean
+          writeOnly: true
+      required:
+      - email
+      - password
+      - terms_privacy_consent
+    ReversalKindEnum:
+      enum:
+      - refund
+      - chargeback
+      type: string
+      description: |-
+        * `refund` - Refund
+        * `chargeback` - Chargeback
+    RsvpStatusEnum:
+      enum:
+      - pending
+      - 'yes'
+      - maybe
+      - 'no'
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `yes` - Yes
+        * `maybe` - Maybe
+        * `no` - No
+    SettingEnum:
+      enum:
+      - indoor
+      - outdoor
+      - both
+      type: string
+      description: |-
+        * `indoor` - Indoor
+        * `outdoor` - Outdoor
+        * `both` - Both
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/SubscriptionPlanEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SubscriptionStatusEnum'
+          readOnly: true
+        billing_period_start:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        billing_period_end:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        provider:
+          type: string
+          readOnly: true
+        entitlement_active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - billing_period_end
+      - billing_period_start
+      - created_at
+      - entitlement_active
+      - id
+      - plan
+      - provider
+      - status
+      - updated_at
+    SubscriptionCheckout:
+      type: object
+      properties:
+        plan:
+          $ref: '#/components/schemas/SubscriptionCheckoutPlanEnum'
+        idempotency_key:
+          type: string
+          maxLength: 100
+          minLength: 16
+      required:
+      - idempotency_key
+      - plan
+    SubscriptionCheckoutPlanEnum:
+      enum:
+      - premium
+      - founding_lifetime
+      type: string
+      description: |-
+        * `premium` - premium
+        * `founding_lifetime` - founding_lifetime
+    SubscriptionCheckoutRequest:
+      type: object
+      properties:
+        plan:
+          $ref: '#/components/schemas/SubscriptionCheckoutPlanEnum'
+        idempotency_key:
+          type: string
+          minLength: 16
+          maxLength: 100
+      required:
+      - idempotency_key
+      - plan
+    SubscriptionPlanEnum:
+      enum:
+      - free
+      - premium
+      - founding_lifetime
+      type: string
+      description: |-
+        * `free` - Free
+        * `premium` - Premium
+        * `founding_lifetime` - Founding Lifetime
+    SubscriptionStatusEnum:
+      enum:
+      - active
+      - past_due
+      - cancelled
+      - expired
+      type: string
+      description: |-
+        * `active` - Active
+        * `past_due` - Past due
+        * `cancelled` - Cancelled
+        * `expired` - Expired
+    SurpriseInvitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date_plan:
+          type: string
+          format: uuid
+        creator:
+          type: string
+          format: uuid
+          readOnly: true
+        theme:
+          type: string
+          maxLength: 32
+        visible_fields: {}
+        has_pin:
+          type: boolean
+          readOnly: true
+        recipient_name:
+          type: string
+          maxLength: 120
+        sender_name:
+          type: string
+          maxLength: 120
+        occasion:
+          type: string
+          maxLength: 80
+        dress_code:
+          type: string
+          maxLength: 200
+        what_to_bring:
+          type: string
+          maxLength: 300
+        meeting_location:
+          type: string
+          maxLength: 300
+        romantic_message:
+          type: string
+        clues:
+          type: array
+          items:
+            type: string
+            maxLength: 240
+          maxItems: 12
+        reveal_at:
+          type: string
+          format: date-time
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+        rsvp_status:
+          allOf:
+          - $ref: '#/components/schemas/RsvpStatusEnum'
+          readOnly: true
+        rsvp_name:
+          type: string
+          readOnly: true
+        rsvp_message:
+          type: string
+          readOnly: true
+        responded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        revoked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - creator
+      - date_plan
+      - has_pin
+      - id
+      - recipient_name
+      - responded_at
+      - revoked_at
+      - rsvp_message
+      - rsvp_name
+      - rsvp_status
+      - sender_name
+      - updated_at
+    SurpriseInvitationRequest:
+      type: object
+      properties:
+        date_plan:
+          type: string
+          format: uuid
+        theme:
+          type: string
+          minLength: 1
+          maxLength: 32
+        visible_fields: {}
+        pin:
+          writeOnly: true
+          oneOf:
+          - type: string
+            maxLength: 12
+            minLength: 4
+          - type: string
+            maxLength: 0
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sender_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        occasion:
+          type: string
+          maxLength: 80
+        dress_code:
+          type: string
+          maxLength: 200
+        what_to_bring:
+          type: string
+          maxLength: 300
+        meeting_location:
+          type: string
+          maxLength: 300
+        romantic_message:
+          type: string
+        clues:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 240
+          maxItems: 12
+        reveal_at:
+          type: string
+          format: date-time
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - date_plan
+      - recipient_name
+      - sender_name
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          minLength: 32
+      required:
+      - token
+    TokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 256
+      required:
+      - token
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 120
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        city:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          maxLength: 80
+        timezone:
+          type: string
+        relationship_status:
+          type: string
+          maxLength: 40
+        relationship_start_date:
+          type: string
+          format: date
+          nullable: true
+        email_verified:
+          type: boolean
+          readOnly: true
+        has_completed_onboarding:
+          type: boolean
+        notification_preferences: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - avatar
+      - avatar_url
+      - created_at
+      - email
+      - email_verified
+      - id
+      - timezone
+      - updated_at
+    UserPreference:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        food_preferences: {}
+        interests: {}
+        avoided_activities: {}
+        dietary_restrictions: {}
+        accessibility_requirements: {}
+        typical_budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        preferred_date_moods: {}
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - updated_at
+    UserPreferenceRequest:
+      type: object
+      properties:
+        couple:
+          type: string
+          format: uuid
+          nullable: true
+        food_preferences: {}
+        interests: {}
+        avoided_activities: {}
+        dietary_restrictions: {}
+        accessibility_requirements: {}
+        typical_budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        preferred_date_moods: {}
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+    Venue:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 180
+        slug:
+          type: string
+          maxLength: 220
+          pattern: ^[-a-zA-Z0-9_]+$
+        country:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 120
+        area:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        price_level:
+          type: integer
+          maximum: 4
+          minimum: 1
+          nullable: true
+        setting:
+          $ref: '#/components/schemas/SettingEnum'
+        dietary_support: {}
+        accessibility_information:
+          type: string
+        opening_hours: {}
+        booking_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 40
+        is_verified:
+          type: boolean
+        is_demo:
+          type: boolean
+        verification_label:
+          type: string
+          readOnly: true
+      required:
+      - category
+      - city
+      - id
+      - name
+      - slug
+      - verification_label
+    VisibilityEnum:
+      enum:
+      - private
+      - shared
+      type: string
+      description: |-
+        * `private` - Private
+        * `shared` - Shared with partner
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: pmv_access
