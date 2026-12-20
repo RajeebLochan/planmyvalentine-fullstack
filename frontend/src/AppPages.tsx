@@ -531,7 +531,7 @@ export function DashboardPage() {
         {data?.nextPlan ? (
           <Card className="relative overflow-hidden bg-plum text-white">
             <div className="absolute -right-20 -top-20 size-60 rounded-full bg-coral/20 blur-2xl" />
-            <Badge tone="coral">
+            <Badge tone="inverse">
               Next up · {format(parseISO(data.nextPlan.date), "d MMM")}
             </Badge>
             <h2 className="relative mt-5 font-display text-3xl text-white">
@@ -1427,7 +1427,11 @@ export function PlanDetailPage() {
           edit ? "bg-white" : "bg-plum text-white",
         )}
       >
-        <Badge tone={plan.status === "completed" ? "success" : "coral"}>
+        <Badge
+          tone={
+            plan.status === "completed" ? "success" : edit ? "coral" : "inverse"
+          }
+        >
           {plan.status}
         </Badge>
         {edit ? (

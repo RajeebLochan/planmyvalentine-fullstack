@@ -98,14 +98,17 @@ export function Badge({
   tone = "neutral",
 }: {
   children: ReactNode;
-  tone?: "neutral" | "success" | "coral" | "warning";
+  /** Use "inverse" on dark (plum) surfaces; the other tones assume a light background. */
+  tone?: "neutral" | "success" | "coral" | "warning" | "inverse";
 }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold",
+        "relative inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold",
         tone === "success" && "bg-emerald-50 text-emerald-700",
         tone === "coral" && "bg-coral/10 text-wine",
+        tone === "inverse" &&
+          "bg-white/15 text-white ring-1 ring-inset ring-white/25",
         tone === "warning" && "bg-amber-50 text-amber-800",
         tone === "neutral" && "bg-plum/5 text-plum",
       )}
