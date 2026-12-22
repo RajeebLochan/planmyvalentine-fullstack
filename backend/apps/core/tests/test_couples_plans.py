@@ -227,3 +227,43 @@ def test_ics_export_handles_midnight(api_client, user):
     response = api_client.get(f"/api/v1/date-plans/{plan.id}/calendar/")
     assert response.status_code == 200
     assert b"BEGIN:VCALENDAR" in response.content
+
+
+@pytest.mark.django_db
+def test_former_member_cannot_rejoin_a_full_couple(api_client, user, partner):
+    couple = Couple.objects.create(name="Full again", created_by=user)
+    CoupleMembership.objects.create(couple=couple, user=user, role=CoupleMembership.Role.OWNER)
+    CoupleMembership.objects.create(
+        couple=couple, user=partner, join_status=CoupleMembership.JoinStatus.LEFT
+    )
+    third = User.objects.create_user(
+        email="third@example.com", password="Third-pass-249!", email_verified=True
+    )
+    CoupleMembership.objects.create(couple=couple, user=third)
+    _, raw = PartnerInvitation.issue(couple=couple, email=partner.email, invited_by=user)
+    api_client.force_authenticate(partner)
+    response = api_client.post("/api/v1/couples/invitations/accept/", {"token": raw}, format="json")
+    assert response.status_code == 400
+    assert not couple.memberships.filter(
+        user=partner, join_status=CoupleMembership.JoinStatus.ACTIVE
+    ).exists()
+
+
+@pytest.mark.django_db
+def test_complete_validates_actual_total(api_client, user):
+    plan = DatePlan.objects.create(owner=user, title="Dinner", occasion="Date night")
+    api_client.force_authenticate(user)
+    for bad in ("not-a-number", "-5"):
+        response = api_client.post(
+            f"/api/v1/date-plans/{plan.id}/complete/", {"actual_total": bad}, format="json"
+        )
+        assert response.status_code == 400
+    plan.refresh_from_db()
+    assert plan.status != DatePlan.Status.COMPLETED
+    response = api_client.post(
+        f"/api/v1/date-plans/{plan.id}/complete/", {"actual_total": "1250.50"}, format="json"
+    )
+    assert response.status_code == 200
+    plan.refresh_from_db()
+    assert plan.status == DatePlan.Status.COMPLETED
+    assert str(plan.actual_total) == "1250.50"

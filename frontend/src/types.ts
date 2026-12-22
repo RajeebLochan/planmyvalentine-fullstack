@@ -200,6 +200,7 @@ export interface SurpriseInvitation {
   showItinerary?: boolean;
   rsvpStatus: "pending" | "yes" | "maybe" | "no";
   revoked?: boolean;
+  revokedAt?: string | null;
 }
 export interface Milestone {
   id: string;
