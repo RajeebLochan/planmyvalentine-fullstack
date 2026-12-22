@@ -470,8 +470,14 @@ export const api = {
       ),
   },
   invitations: {
-    list: () =>
-      listRequest<SurpriseInvitation>({ url: "/surprise-invitations/" }),
+    list: async () =>
+      (
+        await listRequest<SurpriseInvitation>({ url: "/surprise-invitations/" })
+      ).map((invite) => ({
+        ...invite,
+        // The API reports revocation as a revokedAt timestamp.
+        revoked: invite.revoked ?? Boolean(invite.revokedAt),
+      })),
     create: (data: {
       datePlan: string;
       recipientName: string;
