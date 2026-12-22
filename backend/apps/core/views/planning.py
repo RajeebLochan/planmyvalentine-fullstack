@@ -87,7 +87,11 @@ class DatePlanViewSet(viewsets.ModelViewSet):
             occasion = source["custom_occasion"]
         duration = source.get("duration_minutes")
         if duration is None and source.get("duration_hours") is not None:
-            duration = int(float(source["duration_hours"]) * 60)
+            try:
+                duration = int(float(source["duration_hours"]) * 60)
+            except (TypeError, ValueError, OverflowError):
+                # Leave the bad value for the input serializer to reject with a 400.
+                duration = source["duration_hours"]
         return {
             "occasion": occasion,
             "country": source.get("country", "India"),
@@ -277,10 +281,14 @@ class DatePlanViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=("post",))
     def complete(self, request, pk=None):
         plan = self.get_object()
+        actual_total = plan.actual_total
+        if "actual_total" in request.data:
+            actual_total = serializers.DecimalField(
+                max_digits=12, decimal_places=2, min_value=0, allow_null=True
+            ).run_validation(request.data["actual_total"])
         plan.status = DatePlan.Status.COMPLETED
         plan.completed_at = timezone.now()
-        if "actual_total" in request.data:
-            plan.actual_total = request.data["actual_total"]
+        plan.actual_total = actual_total
         plan.save(update_fields=("status", "completed_at", "actual_total", "updated_at"))
         audit(request, "date_plan.completed", plan)
         return Response(DatePlanSerializer(plan, context={"request": request}).data)
