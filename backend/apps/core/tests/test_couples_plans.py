@@ -242,9 +242,7 @@ def test_former_member_cannot_rejoin_a_full_couple(api_client, user, partner):
     CoupleMembership.objects.create(couple=couple, user=third)
     _, raw = PartnerInvitation.issue(couple=couple, email=partner.email, invited_by=user)
     api_client.force_authenticate(partner)
-    response = api_client.post(
-        "/api/v1/couples/invitations/accept/", {"token": raw}, format="json"
-    )
+    response = api_client.post("/api/v1/couples/invitations/accept/", {"token": raw}, format="json")
     assert response.status_code == 400
     assert not couple.memberships.filter(
         user=partner, join_status=CoupleMembership.JoinStatus.ACTIVE
