@@ -144,8 +144,9 @@ def accept_partner_invitation(*, user, raw_token: str) -> CoupleMembership:
         couple=invitation.couple,
         join_status=CoupleMembership.JoinStatus.ACTIVE,
     ).count()
-    existing = CoupleMembership.objects.filter(couple=invitation.couple, user=user).first()
-    if not existing and active_count >= 2:
+    # The user is not an active member here (checked above), so joining always
+    # adds an active member, including when they are rejoining after leaving.
+    if active_count >= 2:
         raise ValidationError({"couple": "This couple space already has two members."})
     membership, _ = CoupleMembership.objects.update_or_create(
         couple=invitation.couple,
